@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+ html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#e9edf0;font-family:'Inter Display','Inter',sans-serif;color:#141a1f}
+ #intro,#main,#outro{position:absolute;inset:0;opacity:0}
+ .k{font-size:15px;font-weight:700;color:#2b6b62;letter-spacing:.01em}
+ .t{font-size:62px;font-weight:800;letter-spacing:-.02em;margin-top:6px}
+ .s{font-size:22px;color:#59636b;margin-top:10px}
+ #main .k{position:absolute;left:40px;top:22px} #main .h{position:absolute;left:40px;top:44px;font-size:30px;font-weight:800} #main .sub{position:absolute;left:40px;top:82px;font-size:17px;color:#68737b}
+ #panel{position:absolute;left:40px;top:112px;width:1200px;height:440px;background:#fff;border:1px solid #d6dde2;border-radius:14px;overflow:hidden}
+ #cap{position:absolute;left:40px;right:40px;top:574px;font-size:25px;font-weight:600;line-height:1.35;color:#141a1f}
+ #cap2{position:absolute;left:40px;right:40px;top:650px;font-size:17px;color:#68737b}
+ .dots{position:absolute;right:40px;top:30px;display:flex;gap:6px} .dots i{width:30px;height:5px;border-radius:3px;background:#cfd7dc}
+</style></head><body>
+<div id="intro"><div style="position:absolute;left:150px;top:250px"><div class="k">Order Flow Concepts</div><div class="t" id="it"></div><div class="s" id="is"></div></div></div>
+<div id="main"><div class="k">Order Flow Concepts</div><div class="h" id="mh"></div><div class="sub" id="ms"></div><div class="dots" id="dots"></div>
+ <div id="panel"><svg id="svg" width="1200" height="440" viewBox="0 0 1200 440"></svg></div><div id="cap"></div><div id="cap2"></div></div>
+<div id="outro"><div style="position:absolute;left:150px;top:230px"><div class="k">On the live Order Flow page</div><div class="t" style="font-size:44px" id="ot"></div><div class="s" id="os"></div>
+ <div class="s" style="font-size:16px;margin-top:40px">Educational only · patterns are descriptive · not investment advice</div></div></div>
+<script>
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), eo=u=>1-Math.pow(1-clamp(u),3);
+const G="#1f9d55",R="#d64541",GS="#dff3e7",RS="#fbe3e1",INK="#141a1f",MU="#8a949b",AM="#c27c0e";
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||16}" font-weight="${o.fw||500}" fill="${o.c||INK}" text-anchor="${o.a||"start"}" opacity="${o.op==null?1:o.op}" font-family="${o.mono?"DejaVu Sans Mono,monospace":"Inter,sans-serif"}">${s}</text>`;
+const Rc=(x,y,w,h,f,o={})=>`<rect x="${x}" y="${y}" width="${Math.max(0,w)}" height="${Math.max(0,h)}" rx="${o.r==null?6:o.r}" fill="${f}" stroke="${o.st||"none"}" stroke-width="${o.sw||1.5}" opacity="${o.op==null?1:o.op}"/>`;
+const Ln=(x1,y1,x2,y2,c,o={})=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${o.w||2}" stroke-dasharray="${o.d||""}" opacity="${o.op==null?1:o.op}"/>`;
+const Pl=(pts,c,o={})=>`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${c}" stroke-width="${o.w||2.5}" stroke-linejoin="round" opacity="${o.op==null?1:o.op}" stroke-dasharray="${o.d||""}"/>`;
+const ap=(u)=>eo(u);
+// footprint candle: rows [[sell,buy],...] top->bottom
+function fp(x,y,rows,u,o={}){ let s=""; const rh=o.rh||30,w=o.w||130;
+  rows.forEach((r,i)=>{ const a=ap(u*rows.length-i); if(a<=0) return; const imb=o.imb&&o.imb.includes(i), poc=o.poc===i;
+    s+=Rc(x,y+i*rh,w,rh-3,imb?GS:(r[1]>=r[0]?"#eef7f1":"#fbefee"),{op:a,st:poc?INK:"none",sw:poc?2:0,r:4});
+    s+=T(x+w/2,y+i*rh+rh/2+3,`${r[0]} × ${r[1]}`,{a:"middle",fs:15,mono:true,op:a,fw:imb?700:500}); });
+  return s; }
+
+// ---------------------------------------------------------------- the 8 concept videos
+const V={
+c_orders:{t:"Buyers, Sellers and the Order Book",s:"Who moves price, and why big waiting orders matter",out:"Order Book page and the Big Orders table",outs:"Big resting orders near price, whether they hold, and pulled vs executed.",
+ sc:[
+ {h:"Every trade has two sides",sub:"one buyer, one seller",cap:"Every trade has a buyer and a seller. Price is simply where they agreed.",cap2:"So the question is never 'were there more buyers?' but 'who was in a hurry?'",
+  d:u=>Rc(160,140,340,150,GS,{st:G,op:ap(u*3)})+T(330,205,"Buyer",{a:"middle",fs:30,fw:800,c:G,op:ap(u*3)})+T(330,240,"wants to buy",{a:"middle",fs:17,c:MU,op:ap(u*3)})
+   +Rc(700,140,340,150,RS,{st:R,op:ap(u*3-0.6)})+T(870,205,"Seller",{a:"middle",fs:30,fw:800,c:R,op:ap(u*3-0.6)})+T(870,240,"wants to sell",{a:"middle",fs:17,c:MU,op:ap(u*3-0.6)})
+   +Ln(510,215,690,215,INK,{op:ap(u*3-1.2),w:3})+T(600,200,"one trade",{a:"middle",fs:16,op:ap(u*3-1.2)})},
+ {h:"The order book",sub:"limit orders wait in line",cap:"Limit orders wait in the book: asks above (sellers), bids below (buyers).",cap2:"Best bid = highest price a buyer offers. Best ask = lowest price a seller accepts. The gap is the spread.",
+  d:u=>{let s=""; const asks=[[104,22],[103,35],[102,18],[101,26]],bids=[[100,30],[99,24],[98,40],[97,20]];
+   asks.forEach(([p,q],i)=>{const a=ap(u*4-i*0.4); s+=T(520,70+i*44,p.toFixed(2),{a:"end",fs:18,mono:true,op:a})+Rc(540,52+i*44,q*12*a,30,RS,{st:R,sw:1});});
+   bids.forEach(([p,q],i)=>{const a=ap(u*4-1.6-i*0.4); s+=T(520,262+i*44,p.toFixed(2),{a:"end",fs:18,mono:true,op:a})+Rc(540,244+i*44,q*12*a,30,GS,{st:G,sw:1});});
+   s+=T(900,90,"ASKS · sellers waiting",{fs:18,fw:700,c:R,op:ap(u*3)})+T(900,280,"BIDS · buyers waiting",{fs:18,fw:700,c:G,op:ap(u*3-1)})+Ln(440,222,1150,222,MU,{d:"5 5",op:ap(u*3-1.5)})+T(900,214,"spread",{fs:15,c:MU,op:ap(u*3-1.5)}); return s;}},
+ {h:"A market order takes what is waiting",sub:"aggressive buyers lift the asks",cap:"An aggressive buyer does not wait: a market order takes the asks one price after another, and price moves up.",cap2:"Aggressive sellers do the opposite: they hit the bids and push price down.",
+  d:u=>{let s=""; const asks=[[104,22],[103,35],[102,18],[101,26]]; const eat=clamp(u*1.4)*3.2;
+   asks.forEach(([p,q],i)=>{const k=3-i; const left=clamp(1-(eat-k)); s+=T(520,70+i*44,p.toFixed(2),{a:"end",fs:18,mono:true})+Rc(540,52+i*44,q*12*left,30,RS,{st:R,sw:1});});
+   [[100,30],[99,24]].forEach(([p,q],i)=>{s+=T(520,262+i*44,p.toFixed(2),{a:"end",fs:18,mono:true})+Rc(540,244+i*44,q*12,30,GS,{st:G,sw:1});});
+   const py=200-Math.min(3,eat)*44; s+=Rc(880,py,200,40,G,{})+T(980,py+26,"BUY at market →",{a:"middle",fs:16,fw:700,c:"#fff"});
+   s+=T(900,400,`price: ${(101+Math.min(3,Math.floor(eat))).toFixed(2)}`,{fs:24,fw:800}); return s;}},
+ {h:"Big resting orders: walls",sub:"real interest, or for show",cap:"A very big order sitting in the book is a wall. Sometimes it is real and absorbs everything; sometimes it is pulled before price gets there.",cap2:"The Order Book page tracks walls across exchanges and counts how many were executed vs pulled.",
+  d:u=>{let s=""; [[100,30],[99,24],[98,120],[97,20]].forEach(([p,q],i)=>{const big=i===2; s+=T(520,72+i*60,p.toFixed(2),{a:"end",fs:18,mono:true})+Rc(540,52+i*60,Math.min(q,95)*6*ap(u*2)*(big?clamp(1-(u-0.62)*5,0.04,1):1),36,big?G:GS,{st:G,sw:1}); if(big) s+=T(560,42+i*60,"WALL  ·  4x the normal size",{fs:17,fw:700,c:G,op:ap(u*2-1)});});
+   const pulled=u>0.62; s+=T(560,340,pulled?"→ gone before price arrived = PULLED (not real)":"→ if price trades into it and it holds = ABSORBING (real)",{fs:19,fw:700,c:pulled?R:G,op:ap(u*3-1.2)}); return s;}}]},
+c_footprint:{t:"The Footprint Chart",s:"A candle, opened up",out:"The live footprint chart",outs:"The Order Flow page draws every candle this way, live.",
+ sc:[
+ {h:"A normal candle hides the fight",sub:"open, high, low, close",cap:"A candle tells you where price went. It does not tell you who pushed it there.",cap2:"",
+  d:u=>{const a=ap(u*2); return Ln(600,60,600,380,INK,{w:3,op:a})+Rc(560,120,80,200,G,{op:a})+T(680,70,"high",{fs:16,c:MU,op:a})+T(680,125,"close",{fs:16,c:MU,op:a})+T(680,320,"open",{fs:16,c:MU,op:a})+T(680,380,"low",{fs:16,c:MU,op:a});}},
+ {h:"Open it up",sub:"sold at the bid × bought at the ask",cap:"A footprint shows, at every price inside the candle, how much was sold at the bid (left) and bought at the ask (right).",cap2:"Each row is one price. Read it top to bottom.",
+  d:u=>fp(520,40,[[12,30],[25,41],[20,150],[30,160],[35,140],[28,40],[44,12]],u*1.4,{w:160,rh:46})+T(450,70,"sold at bid",{a:"end",fs:16,c:R,op:ap(u*3)})+T(720,70,"bought at ask",{fs:16,c:G,op:ap(u*3)})},
+ {h:"The busiest row",sub:"the candle's POC",cap:"The row with the most volume is the candle's point of control (POC): where most business was done.",cap2:"Here 30 + 160 = 190 contracts traded at one price.",
+  d:u=>fp(520,40,[[12,30],[25,41],[20,150],[30,160],[35,140],[28,40],[44,12]],1,{w:160,rh:46,poc:3})+T(720,200,"← POC",{fs:20,fw:800,op:ap(u*3)})},
+ {h:"Delta: who pushed harder",sub:"buys at the ask minus sells at the bid",cap:"Add up the right side, subtract the left: that is the candle's delta. Plus means buyers were more aggressive.",cap2:"573 bought − 194 sold = delta +379.",
+  d:u=>fp(520,40,[[12,30],[25,41],[20,150],[30,160],[35,140],[28,40],[44,12]],1,{w:160,rh:46})+Rc(520,372,160*ap(u*2),40,G,{})+T(600,398,"Δ +379",{a:"middle",fs:20,fw:800,c:"#fff",op:ap(u*2-0.5)})}]},
+c_delta:{t:"Delta and CVD",s:"Who is winning the candle, and the day",out:"Who Is in Control (verdict strip)",outs:"The session delta and the 4-hour trend, live at the top of the Order Flow page.",
+ sc:[
+ {h:"Delta of one candle",sub:"aggressive buying minus aggressive selling",cap:"600 contracts bought at the ask, 400 sold at the bid: delta = +200, or +20% of the volume.",cap2:"Delta of +10% or more means buyers clearly pushed harder.",
+  d:u=>Rc(250,150,600*0.6*ap(u*2),60,G,{})+T(240,188,"bought 600",{a:"end",fs:20,c:G,fw:700})+Rc(250,240,400*0.6*ap(u*2-0.4),60,R,{})+T(240,278,"sold 400",{a:"end",fs:20,c:R,fw:700})+T(800,240,"delta = +200",{fs:34,fw:800,op:ap(u*2-1)})+T(800,280,"(+20% of volume)",{fs:18,c:MU,op:ap(u*2-1)})},
+ {h:"Candle after candle",sub:"delta bars",cap:"Every candle has its own delta. Green bars: buyers pushed harder. Red bars: sellers did.",cap2:"",
+  d:u=>{const D=[40,-30,60,80,-20,50,-60,30,70,-40,90,20];let s=Ln(80,220,1140,220,MU,{w:1}); D.forEach((v,i)=>{const a=ap(u*D.length*0.9-i); s+=Rc(100+i*85,v>0?220-v*1.5*a:220,50,Math.abs(v)*1.5*a,v>0?G:R,{r:3});}); return s;}},
+ {h:"CVD: the running score",sub:"cumulative volume delta",cap:"Add each delta to the last and you get CVD: the score of the day so far. Rising CVD = buyers have been winning.",cap2:"It starts again at zero each session.",
+  d:u=>{const D=[40,-30,60,80,-20,50,-60,30,70,-40,90,20];let c=0,pts=[];D.forEach((v,i)=>{c+=v;pts.push([125+i*85,380-c*0.9]);}); const n=Math.max(1,Math.floor(ap(u*1.3)*pts.length)); return Ln(80,380,1140,380,MU,{w:1})+Pl(pts.slice(0,n),"#2f5bea",{w:4})+T(130,60,"CVD",{fs:22,fw:800,c:"#2f5bea"});}},
+ {h:"When price and CVD disagree",sub:"delta divergence",cap:"Price makes a new low, but CVD makes a higher low: less selling is pushing it down. The fall is tiring.",cap2:"At a marked level, that is setup #1 (Delta Divergence) - it still needs a confirming candle.",
+  d:u=>{const p=[[100,120],[250,220],[380,150],[520,260],[650,180],[800,300],[950,210]], c=[[100,300],[250,390],[380,320],[520,380],[650,330],[800,360],[950,320]];
+   return T(60,100,"price",{fs:16,c:MU})+Pl(p.slice(0,Math.max(2,Math.floor(ap(u*1.5)*p.length))),INK,{w:3})+T(60,300,"CVD",{fs:16,c:"#2f5bea"})+Pl(c.slice(0,Math.max(2,Math.floor(ap(u*1.5)*c.length))),"#2f5bea",{w:3})
+    +Ln(520,260,800,300,R,{d:"6 4",op:ap(u*2-1.2)})+T(820,300,"lower low",{fs:16,c:R,fw:700,op:ap(u*2-1.2)})+Ln(520,380,800,360,G,{d:"6 4",op:ap(u*2-1.4)})+T(820,372,"higher low",{fs:16,c:G,fw:700,op:ap(u*2-1.4)});}}]},
+c_imbalance:{t:"Imbalance and Stacked Imbalance",s:"One side beating the other, 3 to 1",out:"Stacked Imbalances · Live Today",outs:"How many stacks formed today, and where the base sits.",
+ sc:[
+ {h:"Read it diagonally",sub:"buyers at a price vs sellers one row lower",cap:"An imbalance is one side at least 3 times the other. For buyers, compare the buy at a price with the sell one row below.",cap2:"160 bought vs 35 sold one row lower = 4.6 times: a buy imbalance.",
+  d:u=>fp(520,40,[[12,30],[25,41],[20,150],[30,160],[35,140],[28,40],[44,12]],1,{w:160,rh:46,imb:[3]})+Ln(660,195,560,240,G,{w:3,op:ap(u*2)})+T(720,215,"160 ÷ 35 = 4.6×",{fs:22,fw:800,c:G,op:ap(u*2-0.6)})},
+ {h:"Three in a row: stacked",sub:"strong, one-sided pressure",cap:"Three or more imbalances on prices next to each other form a stacked imbalance: aggressive buyers started a push there.",cap2:"Its lowest row is the BASE of the stack.",
+  d:u=>fp(520,40,[[12,30],[25,41],[20,150],[30,160],[35,140],[28,40],[44,12]],1,{w:160,rh:46,imb:[2,3,4]})+Rc(500,128,200,138,"none",{st:G,sw:3,op:ap(u*2)})+T(720,200,"stacked buy imbalance",{fs:20,fw:800,c:G,op:ap(u*2)})+T(720,262,"← base",{fs:18,fw:700,op:ap(u*2-1)})},
+ {h:"Back to the base",sub:"setup #7, Stack Retest",cap:"When price comes back to the base for the first time, the buyers who started the push often defend it.",cap2:"It still needs the effort and flip candles. A close below the base = the zone has failed.",
+  d:u=>{const pts=[[100,330],[250,300],[400,200],[550,110],[700,160],[850,240],[1000,170],[1130,90]]; const n=Math.max(2,Math.floor(ap(u*1.3)*pts.length));
+   return Rc(80,225,1080,40,GS,{op:0.9})+T(90,250,"stack base zone",{fs:16,fw:700,c:G})+Pl(pts.slice(0,n),INK,{w:3})+(n>=7?T(870,290,"held ✓",{fs:22,fw:800,c:G}):"");}}]},
+c_profile:{t:"Volume Profile: POC and Value Area",s:"Where the market agreed to trade",out:"Where Price Is · Today's POC",outs:"Inside or outside yesterday's value, live, on the Order Flow page.",
+ sc:[
+ {h:"Volume at each price",sub:"bars lying on their side",cap:"A volume profile shows how much traded at each price, not in each candle. Long bars = prices the market liked.",cap2:"",
+  d:u=>{const v=[12,20,35,60,90,120,140,110,70,40,22,45,80,60,30,15];let s=""; v.forEach((x,i)=>{s+=Rc(200,30+i*24,x*4*ap(u*1.5),20,"#c9d6f5",{r:3});}); return s;}},
+ {h:"POC: the busiest price",sub:"the day's magnet",cap:"The single price with the most volume is the point of control (POC). Price often returns to it.",cap2:"",
+  d:u=>{const v=[12,20,35,60,90,120,140,110,70,40,22,45,80,60,30,15];let s=""; v.forEach((x,i)=>{s+=Rc(200,30+i*24,x*4,20,i===6?"#2f5bea":"#c9d6f5",{r:3});}); return s+T(780,190,"← POC",{fs:24,fw:800,c:"#2f5bea",op:ap(u*2)});}},
+ {h:"Value area: 70 % of the volume",sub:"VAH on top, VAL at the bottom",cap:"The band around the POC that holds 70% of the volume is the value area. Above VAH is expensive; below VAL is cheap.",cap2:"Pushes outside yesterday's value often fail on quiet days (setup #10).",
+  d:u=>{const v=[12,20,35,60,90,120,140,110,70,40,22,45,80,60,30,15];let s=Rc(180,30+3*24-3,700,7*24+2,"#eef3fd",{op:ap(u*2)}); v.forEach((x,i)=>{s+=Rc(200,30+i*24,x*4,20,i===6?"#2f5bea":"#c9d6f5",{r:3});});
+   return s+T(900,30+3*24+14,"VAH",{fs:20,fw:800,op:ap(u*2)})+T(900,30+9*24+14,"VAL",{fs:20,fw:800,op:ap(u*2)});}},
+ {h:"Thick and thin spots",sub:"HVN and LVN",cap:"Thick spots (HVN) slow price down. Thin spots (LVN) were rushed through: price moves fast there and often bounces off their edge.",cap2:"",
+  d:u=>{const v=[12,20,35,60,90,120,140,110,70,40,22,45,80,60,30,15];let s=""; v.forEach((x,i)=>{s+=Rc(200,30+i*24,x*4,20,i===10?"#f4d6a6":i===6?"#2f5bea":"#c9d6f5",{r:3});});
+   return s+T(800,30+10*24+14,"← LVN (thin)",{fs:20,fw:800,c:AM,op:ap(u*2)})+T(800,30+6*24+14,"← HVN (thick)",{fs:20,fw:800,c:"#2f5bea",op:ap(u*2-0.5)});}}]},
+c_vwap:{t:"VWAP and the Two Kinds of Day",s:"Balanced or trending",out:"Day Type (verdict strip)",outs:"The page reads the day type live and shows only the setups that fit it.",
+ sc:[
+ {h:"VWAP: the day's fair price",sub:"average price, weighted by volume",cap:"VWAP is the day's average price where bigger trades count more. Above it, buyers have the upper hand; below it, sellers do.",cap2:"",
+  d:u=>{const p=[[80,240],[200,200],[320,260],[440,190],[560,230],[680,170],[800,210],[920,160],[1040,190],[1140,150]],n=Math.max(2,Math.floor(ap(u*1.3)*p.length));
+   return Pl(p.slice(0,n),INK,{w:3})+Pl([[80,240],[1140,190]].map((q,i)=>i?[80+(1140-80)*Math.min(1,ap(u*1.3)),240-50*Math.min(1,ap(u*1.3))]:q),"#2f5bea",{w:3})+T(1000,140,"price",{fs:16})+T(1000,230,"VWAP",{fs:16,c:"#2f5bea",fw:700});}},
+ {h:"A balanced day",sub:"flat VWAP, swings both ways",cap:"On a balanced day VWAP stays flat and price keeps swinging back to it. Fading the edges works best here.",cap2:"Most days are like this.",
+  d:u=>{const p=[];for(let i=0;i<=40;i++)p.push([80+i*26.5,220+Math.sin(i/2.2)*90*ap(u*2)]);return Ln(80,220,1140,220,"#2f5bea",{w:3})+Ln(80,130,1140,130,MU,{d:"5 5"})+Ln(80,310,1140,310,MU,{d:"5 5"})+T(1100,125,"+2",{fs:14,c:MU})+T(1100,328,"−2",{fs:14,c:MU})+Pl(p.slice(0,Math.max(2,Math.floor(ap(u*1.3)*p.length))),INK,{w:3});}},
+ {h:"A trend day",sub:"sloping VWAP, price stays on one side",cap:"On a trend day VWAP slopes and price stays on one side of it. Quiet pullbacks to VWAP are the place to look (setup #9), never fading.",cap2:"",
+  d:u=>{const p=[],v=[];for(let i=0;i<=40;i++){p.push([80+i*26.5,380-i*7.5+Math.sin(i/1.5)*25]);v.push([80+i*26.5,400-i*6.8]);} const n=Math.max(2,Math.floor(ap(u*1.3)*p.length));return Pl(v.slice(0,n),"#2f5bea",{w:3})+Pl(p.slice(0,n),INK,{w:3});}}]},
+c_effort:{t:"Effort vs Result: The 3 Checks",s:"Zone, effort, no result, takeover",out:"Active Setup (verdict strip)",outs:"The page shows which setup is armed or triggered, step by step.",
+ sc:[
+ {h:"Read any candle as one of four",sub:"effort = how hard one side pushed, result = how far price went",cap:"Big effort and big result is a real move. Big effort with no result means someone is soaking it up: that is where to look.",cap2:"",
+  d:u=>{const Q=[["Big effort + big result","A real move. Don't stand in front of it.",G],["Big effort + no result","Someone is absorbing. Start the 3 checks.",AM],["Small effort + big result","Nothing in the way. Can come back.",MU],["Small effort + no result","Nobody interested. Do nothing.",MU]];
+   return Q.map((q,i)=>{const x=60+(i%2)*560,y=30+Math.floor(i/2)*200,a=ap(u*4-i*0.6);return Rc(x,y,540,180,i===1?"#fdf3e1":"#f4f6f8",{st:i===1?AM:"#d6dde2",op:a})+T(x+24,y+60,q[0],{fs:24,fw:800,c:q[2],op:a})+T(x+24,y+100,q[1],{fs:18,c:INK,op:a});}).join("");}},
+ {h:"Check 0: the zone comes first",sub:"marked before price gets there",cap:"Draw the zone first: an old low, two highs in the same area, yesterday's low. Then do nothing until price arrives.",cap2:"No zone, no checks. A big delta in the middle of nowhere is not this setup.",
+  d:u=>Rc(60,250,1080,46,GS,{op:ap(u*2)})+T(80,280,"ZONE · yesterday's low",{fs:18,fw:800,c:G,op:ap(u*2)})+Pl([[80,80],[300,150],[500,120],[700,230],[820,255]].slice(0,Math.max(2,Math.floor(ap(u*1.2)*5))),INK,{w:3})},
+ {h:"Checks 1, 2, 3",sub:"effort · no result · takeover",cap:"1 Effort: sellers attack, delta far more negative than usual. 2 No result: no close below the zone. 3 Takeover: within 3 candles, positive delta and a close above candle 1's high.",cap2:"Only after all three: entry at that close, stop just under the lowest point.",
+  d:u=>{const c=[["1","EFFORT","delta −148 (8x usual)",R],["2","NO RESULT","zone held, no new low",AM],["3","TAKEOVER","delta +76, closed above",G]];
+   return Rc(60,330,1080,46,GS)+c.map((q,i)=>{const a=ap(u*3.2-i*0.9),x=120+i*350;return Rc(x,60,300,220,"#fff",{st:q[3],sw:2.5,op:a})+T(x+150,130,q[0],{a:"middle",fs:54,fw:800,c:q[3],op:a})+T(x+150,180,q[1],{a:"middle",fs:22,fw:800,op:a})+T(x+150,215,q[2],{a:"middle",fs:16,c:MU,op:a});}).join("")+T(600,365,"ZONE",{a:"middle",fs:16,fw:800,c:G});}},
+ {h:"When check 3 never comes",sub:"skip the trade",cap:"Effort and no result can look perfect, and then the zone breaks. If the takeover does not come within 3 candles, there is no trade.",cap2:"Missing a trade costs nothing.",
+  d:u=>Rc(60,200,1080,46,GS)+Pl([[80,80],[300,160],[450,215],[560,190],[680,205],[800,230],[950,330],[1120,380]].slice(0,Math.max(2,Math.floor(ap(u*1.2)*8))),INK,{w:3})+T(980,300,"broke ✗",{fs:24,fw:800,c:R,op:ap(u*2-1.2)})}]},
+c_amt:{t:"Auction Market Theory in Plain Words",s:"The market is an auction looking for a fair price",out:"Auction Market Theory card",outs:"Open, Day Type, Value and Key Levels, read live under the chart.",
+ sc:[
+ {h:"An auction for a fair price",sub:"buyers and sellers both accept it",cap:"The market is an auction. Price moves up and down looking for a price that buyers and sellers both accept: that area is called value.",cap2:"Value = where about 70% of the day's trading happened.",
+  d:u=>{const p=[];for(let i=0;i<=40;i++)p.push([80+i*26.5,220+Math.sin(i/1.7)*(110-80*ap(u*1.3))]);return Rc(80,175,1060,90,GS,{op:ap(u*2-0.8)})+T(1140,165,"VALUE",{a:"end",fs:18,fw:800,c:G,op:ap(u*2-0.8)})+Pl(p.slice(0,Math.max(2,Math.floor(ap(u*1.3)*p.length))),INK,{w:3});}},
+ {h:"Balance",sub:"they agree, price goes sideways",cap:"When both sides agree, price rotates inside value. The edges (VAH on top, VAL at the bottom) tend to push price back toward the middle.",cap2:"Most days are balance days.",
+  d:u=>{const p=[];for(let i=0;i<=40;i++)p.push([80+i*26.5,220+Math.sin(i/1.3)*70]);return Rc(80,140,1060,160,"#eef3fd")+Ln(80,140,1140,140,"#2f5bea",{w:2})+Ln(80,300,1140,300,"#2f5bea",{w:2})+T(1130,132,"VAH",{a:"end",fs:16,fw:800,c:"#2f5bea"})+T(1130,322,"VAL",{a:"end",fs:16,fw:800,c:"#2f5bea"})+Pl(p.slice(0,Math.max(2,Math.floor(ap(u*1.3)*p.length))),INK,{w:3});}},
+ {h:"Imbalance",sub:"one side wins, price trends",cap:"When one side wins, price leaves value and keeps going until a new fair area forms. That move is imbalance, and it often trends.",cap2:"Then a new value forms higher (or lower) and balance starts again.",
+  d:u=>{const p=[];for(let i=0;i<=40;i++){const x=80+i*26.5;p.push([x,i<14?320+Math.sin(i/1.2)*30:i<26?320-(i-14)*18:104+Math.sin(i/1.2)*28]);}
+   return Rc(80,285,380,70,"#eef3fd")+T(270,378,"old value",{a:"middle",fs:15,c:"#2f5bea"})+Rc(760,70,380,70,GS,{op:ap(u*2-1.2)})+T(950,60,"new value",{a:"middle",fs:15,c:G,op:ap(u*2-1.2)})+Pl(p.slice(0,Math.max(2,Math.floor(ap(u*1.3)*p.length))),INK,{w:3});}},
+ {h:"Accepted or rejected",sub:"the most important question",cap:"Price pokes outside value. If it stays there and trades, the new price is accepted. If it snaps straight back, it was rejected, and price often runs to the other side.",cap2:"",
+  d:u=>{const a=[[60,250],[160,230],[250,160],[340,140],[430,150],[520,135]],b=[[640,250],[740,230],[830,160],[880,150],[930,240],[1020,300],[1120,330]];
+   return Rc(60,190,520,120,"#eef3fd")+Rc(640,190,520,120,"#eef3fd")+Ln(60,190,580,190,"#2f5bea")+Ln(640,190,1160,190,"#2f5bea")
+    +Pl(a.slice(0,Math.max(2,Math.floor(ap(u*1.4)*a.length))),INK,{w:3})+Pl(b.slice(0,Math.max(2,Math.floor(ap(u*1.4)*b.length))),INK,{w:3})
+    +T(320,380,"ACCEPTED ✓  stays above",{a:"middle",fs:20,fw:800,c:G,op:ap(u*2-1)})+T(900,380,"REJECTED ✗  snaps back",{a:"middle",fs:20,fw:800,c:R,op:ap(u*2-1)});}},
+ {h:"Three questions every day",sub:"how the page reads it for you",cap:"1 Did today open inside or outside yesterday's value? 2 Is price being accepted at new levels or rejected? 3 Is value moving up, down or staying put?",cap2:"AMT is a map of where to look. The order-flow checks decide whether to act: on their own, the AMT rules did not pass our tests.",
+  d:u=>[["1","Where did it open?","inside or outside yesterday's value"],["2","Accepted or rejected?","does price stay at new levels"],["3","Where is value going?","up, down or overlapping"]].map((q,i)=>{const a=ap(u*3.2-i*0.9),x=60+i*370;return Rc(x,80,340,240,"#fff",{st:"#2b6b62",sw:2.5,op:a})+T(x+170,160,q[0],{a:"middle",fs:56,fw:800,c:"#2b6b62",op:a})+T(x+170,215,q[1],{a:"middle",fs:22,fw:800,op:a})+T(x+170,250,q[2],{a:"middle",fs:15,c:MU,op:a});}).join("")}]},
+c_levels:{t:"Levels and Grades",s:"Where you trade matters more than what you see",out:"What's Happening · graded by level",outs:"Every pattern today is tagged with the level it happened at, A, B or C.",
+ sc:[
+ {h:"Mark the levels first",sub:"prices you can name before price gets there",cap:"Before the session, mark the levels: yesterday's high and low, yesterday's value edges, the POC, VWAP, the session highs and lows.",cap2:"",
+  d:u=>{const L=[["PDH · yesterday's high","A",60],["VAH · yesterday's value high","A",120],["POC · busiest price","B",190],["VWAP","B",250],["VAL · yesterday's value low","A",310],["PDL · yesterday's low","A",370]];
+   return L.map((l,i)=>{const a=ap(u*L.length*0.9-i);return Ln(80,l[2],900,l[2],l[1]==="A"?INK:MU,{w:l[1]==="A"?2.5:1.5,d:l[1]==="A"?"":"6 4",op:a})+T(920,l[2]+6,l[0],{fs:17,op:a})+Rc(1110,l[2]-14,34,26,l[1]==="A"?"#141a1f":"#8a949b",{op:a})+T(1127,l[2]+5,l[1],{a:"middle",fs:15,fw:800,c:"#fff",op:a});}).join("");}},
+ {h:"A, B, C",sub:"how strong each level is",cap:"A = the strongest, watched by the most traders (yesterday's high, low and value edges). B = good (POC, VWAP, session highs). C = context only.",cap2:"Two setups disagree? Take the one at the better level.",
+  d:u=>[["A","Yesterday's high / low · value edges · last week's value","#141a1f"],["B","POC · naked POC · Asia / London highs and lows · LVN · VWAP bands","#5b6670"],["C","Unfinished highs / lows · big delta rows · stack bases","#9aa4ab"]].map((g,i)=>{const a=ap(u*3-i*0.8);return Rc(80,40+i*130,90,100,g[2],{op:a})+T(125,105+i*130,g[0],{a:"middle",fs:44,fw:800,c:"#fff",op:a})+T(200,100+i*130,g[1],{fs:20,op:a});}).join("")},
+ {h:"Signals only count at levels",sub:"the most important rule",cap:"The same absorption candle means something at yesterday's low, and nothing in the middle of nowhere. No level, no trade.",cap2:"That is why the Order Flow page hides patterns that happened away from any level.",
+  d:u=>Ln(80,300,560,300,INK,{w:2.5})+T(90,290,"yesterday's low (A)",{fs:16})+Rc(280,240,50,60,R,{op:ap(u*2)})+T(305,350,"✓ counts",{a:"middle",fs:22,fw:800,c:G,op:ap(u*2-0.6)})
+   +Rc(860,150,50,60,R,{op:ap(u*2-0.4)})+T(885,260,"✗ ignored",{a:"middle",fs:22,fw:800,c:R,op:ap(u*2-1)})+T(885,290,"(no level here)",{a:"middle",fs:16,c:MU,op:ap(u*2-1)})}]}
+};
+const TCs=x=>x.replace(/\b([a-z])([a-z]*)/g,(m,a,b,o)=>(o>0&&["a","an","and","the","of","in","at","on","or","to","vs","for","by","with"].includes(m))?m:a.toUpperCase()+b);
+let K=new URLSearchParams(location.search).get("k")||"c_orders", Vd=V[K];
+const DQ=(new URLSearchParams(location.search).get("d")||"").split(",").filter(Boolean).map(Number);
+const INTRO=DQ.length?DQ[0]:4.0, SCD=Vd.sc.map((_,i)=>DQ.length?DQ[i+1]:13.0), OUT=DQ.length?DQ[DQ.length-1]:5.0;
+const SCS=[];{let a=INTRO;SCD.forEach(d=>{SCS.push(a);a+=d;});}
+window.TOTAL=INTRO+SCD.reduce((a,b)=>a+b,0)+OUT;
+document.getElementById("it").textContent=Vd.t; document.getElementById("is").textContent=Vd.s;
+document.getElementById("ot").textContent=TCs(Vd.out); document.getElementById("os").textContent=Vd.outs;
+document.getElementById("dots").innerHTML=Vd.sc.map(()=>"<i></i>").join("");
+document.getElementById("mh").textContent=Vd.t;
+function render(t){
+  const I=document.getElementById("intro"),M=document.getElementById("main"),O=document.getElementById("outro");
+  I.style.opacity=clamp(t/0.6)*clamp((INTRO-t)/0.5); const ms=INTRO, me=TOTAL-OUT;
+  M.style.opacity=t<ms||t>me?0:clamp((t-ms)/0.5)*clamp((me-t)/0.5); O.style.opacity=t<me?0:clamp((t-me)/0.6);
+  if(t>=ms&&t<=me){ let i=0; while(i<SCD.length-1&&t>=SCS[i+1]) i++; const SC=SCD[i], lt=t-SCS[i], S=Vd.sc[i], u=clamp(lt/(SC*0.7));
+    document.getElementById("ms").innerHTML="<b style=\"color:#141a1f\">"+TCs(S.h)+"</b> · "+S.sub;
+    const fade=clamp(lt/0.45)*clamp((SC-lt)/0.45);
+    document.getElementById("svg").innerHTML=S.d(u); document.getElementById("svg").style.opacity=fade;
+    const c=document.getElementById("cap"),c2=document.getElementById("cap2"); c.textContent=S.cap; c2.textContent=S.cap2||"";
+    c.style.opacity=clamp((lt-0.4)/0.6)*clamp((SC-lt)/0.45); c2.style.opacity=clamp((lt-2.0)/0.6)*clamp((SC-lt)/0.45);
+    [...document.querySelectorAll("#dots i")].forEach((d,j)=>d.style.background=j<=i?"#2b6b62":"#cfd7dc"); }
+}
+render(0);
+</script></body></html>
