@@ -437,7 +437,7 @@ body:not([data-tab="intraday"]) #idNow, body:not([data-tab="intraday"]) #idTrade
 #idTrades td.n,#idTrades th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #idLogBar{margin:6px 0 12px;display:flex;gap:10px;align-items:center}
 body[data-tab="intraday"].log-shut #viewLogbook, body[data-tab="fno"].log-shut #viewLogbook{display:none!important}
-body[data-tab="fno"] #idLogBar:not([hidden]){display:flex!important}
+body[data-tab="fno"] #idLogBar, body[data-tab="fno"] #viewLogbook{display:none!important}   /* 2026-12-07 (Nikhil): All Paper Trades & Strategy Performance removed from Build Up (they live on Research Lab -> OF Trades) */
 body[data-tab="fno"] .lab-nav{display:none!important}   /* 2026-12-07: Options Pulse and Build Up are Markets tabs now */
 table.smx td.smx-gap, table.smx th.smx-gap{width:10px;padding:0}
 table.smx tr.smx-grp td{background:var(--surface-2);padding:7px 10px;border-top:1px solid var(--line)}
@@ -7787,7 +7787,7 @@ const LAB_SECS = [["pos","Options Pulse"],["board","Build Up"]];   // 2026-12-07
 FNO.sec = (() => { try { const k = localStorage.getItem("mp.fno.sec") || "pos"; return k === "buildup" ? "board" : ["vol", "flow", "gexpro", "gamma", "optv", "inst", "roll"].includes(k) ? "pos" : k; } catch(e){ return "pos"; } })();
 FNO.lab = {}; FNO.vsym = "NIFTY"; FNO.fsym = "NIFTY"; FNO.gsym = "NIFTY"; FNO.gpsym = "NIFTY";
 // 2026-11-11 (Nikhil: "Board should have All Paper Trades and Strategy Performance"): the logbook view shows under the Build Up section
-function fnoTrades(){ return document.body.dataset.tab === "fno" && FNO.sec === "board"; }
+function fnoTrades(){ return false; }   // 2026-12-07 (Nikhil): no trade log on Build Up any more - nothing to load there
 function fnoTradesSync(){ const lb = document.getElementById("viewLogbook"); if (!lb || document.body.dataset.tab !== "fno") return;
   lb.hidden = !fnoTrades(); if (fnoTrades()) { try { ptStart(VIEW); } catch(e){} }
   // 2026-12-06 cleanup: on Build Up the trade log is folded behind the same Show / Hide button (the 6 MB log loads only when opened)

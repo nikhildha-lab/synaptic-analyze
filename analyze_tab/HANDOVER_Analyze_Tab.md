@@ -51,7 +51,7 @@ Menu after the re-arrangement (6–7 Dec):
 
 ### 2.3 Build Up  (F&O board, `app/livedesk.py` fnoflow)
 - Strongest readings, bullish / bearish lists, every name; futures move vs OI change → build-up type, conviction, support / resistance / OI zone.
-- "Show All Paper Trades & Strategy Performance" is folded behind a button — the 6 MB trade log loads only when opened.
+- No trade log here: All Paper Trades and Strategy Performance live only on Research Lab → OF Trades (removed from Build Up on 7 Dec).
 - **Routes:** `/api/livedesk/fnoflow?u=all`, `fnoflow?lab=ob2`, `fnoshort`, `fnoflow?extras=1`, `fnoflow?detail=<SYM>`.
 
 ### 2.4 OrderFlow  (desk view, `app/livedesk.py`, `ofpatterns.py`, `amt.py`, `levelboard*.py`, `obzones.py`)
